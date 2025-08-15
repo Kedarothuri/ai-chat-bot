@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Open Learning Resource Aggregator</title>
+</head>
+<body>
+    <h1>Search Educational Resources</h1>
+    <form method="post">
+        <input type="text" name="query" placeholder="Enter a topic">
+        <button type="submit">Search</button>
+    </form>
+
+    {% if results %}
+        <h2>Wikipedia Summary</h2>
+        {% if results.wikipedia %}
+            <p><strong>{{ results.wikipedia.title }}</strong>: {{ results.wikipedia.summary }}</p>
+            <a href="{{ results.wikipedia.url }}" target="_blank">Read More</a>
+        {% endif %}
+
+        <h2>YouTube Videos</h2>
+        <ul>
+            {% for video in results.youtube %}
+                <li><a href="{{ video.url }}" target="_blank">{{ video.title }}</a></li>
+            {% endfor %}
+        </ul>
+
+        <h2>Articles</h2>
+        <ul>
+            {% for article in results.articles %}
+                <li><a href="{{ article.url }}" target="_blank">{{ article.title }}</a></li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</body>
+</html>

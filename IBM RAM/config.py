@@ -1,0 +1,2 @@
+YOUTUBE_API_KEY = "AIzaSyDQS77tPwn6nXcJsh0z0xhXxq51qMYOFaI"
+SERPAPI_KEY = "HyLets7ywmxbjMpThiDaxVX3"

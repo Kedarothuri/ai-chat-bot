@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Results</title>
+    <style>
+        /* Background Animation */
+        @keyframes gradientAnimation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(-45deg, #1e3c72, #2a5298, #1e90ff, #00c6ff);
+            background-size: 400% 400%;
+            animation: gradientAnimation 12s ease infinite;
+            color: white;
+            margin: 0;
+            padding: 0;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 50px auto;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            box-shadow: 0px 10px 30px rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(12px);
+            transition: transform 0.3s ease, opacity 0.6s ease-in-out;
+            opacity: 0;
+            animation: fadeIn 1s ease-in-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .card {
+            background: white;
+            color: black;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 15px;
+            text-align: left;
+            box-shadow: 0px 5px 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, opacity 0.6s ease-in-out;
+            opacity: 0;
+            animation: fadeIn 1s ease-in-out forwards;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0px 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .video-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+        }
+
+        .video-card {
+            width: 30%;
+            background: white;
+            color: black;
+            padding: 10px;
+            margin-top: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0px 5px 10px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            opacity: 0;
+            animation: fadeIn 1s ease-in-out forwards;
+        }
+
+        .video-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0px 10px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .video-card img {
+            max-width: 100%;
+            border-radius: 5px;
+        }
+
+        .video-card a {
+            display: block;
+            margin-top: 10px;
+            color: #007bff;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .video-card a:hover {
+            text-decoration: underline;
+        }
+
+        .articles {
+            text-align: left;
+            padding-left: 10px;
+        }
+
+        .articles a {
+            color: #ffcc00;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .articles a:hover {
+            text-decoration: underline;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 25px;
+            background: #007bff;
+            color: white;
+            font-size: 18px;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0px 5px 15px rgba(0, 123, 255, 0.3);
+        }
+
+        .back-btn:hover {
+            background: #0056b3;
+            transform: translateY(-3px);
+            box-shadow: 0px 10px 20px rgba(0, 123, 255, 0.5);
+        }
+
+        @media (max-width: 768px) {
+            .video-card {
+                width: 45%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .video-card {
+                width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Search Results for "{{ query }}"</h1>
+
+        <!-- Wikipedia Summary -->
+        <div class="card">
+            <h2>Wikipedia Summary</h2>
+            <p>{{ wiki_summary }}</p>
+        </div>
+
+        <!-- YouTube Videos -->
+        <div class="mt-4">
+            <h2>Top YouTube Videos</h2>
+            <div class="video-container">
+                {% for video in youtube_videos %}
+                <div class="video-card">
+                    <img src="{{ video.thumbnail }}" alt="YouTube Thumbnail">
+                    <h4>{{ video.title }}</h4>
+                    <a href="{{ video.url }}" target="_blank">Watch on YouTube</a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Related Articles (from GeeksforGeeks) -->
+        <div class="mt-4">
+            <h2>Related Articles</h2>
+            {% if articles and articles != "No articles found for this topic." %}
+                {% for article in articles %}
+                    <div class="card">
+                        <h3><a href="{{ article.url }}" target="_blank">{{ article.title }}</a></h3>
+                        <p>{{ article.summary }}</p>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p>No related articles found.</p>
+            {% endif %}
+        </div>
+
+        <a href="/" class="back-btn">Back to Search</a>
+    </div>
+
+</body>
+</html>

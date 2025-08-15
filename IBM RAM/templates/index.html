@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Open Learning Resource Aggregator</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+        .container {
+            max-width: 600px;
+            margin: 100px auto;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 10px;
+            box-shadow: 0px 0px 20px rgba(255, 255, 255, 0.3);
+            position: relative;
+            z-index: 10;
+        }
+        h1 {
+            font-size: 32px;
+        }
+        p {
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+        input {
+            width: 80%;
+            padding: 12px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            outline: none;
+            text-align: center;
+        }
+        button {
+            margin-top: 15px;
+            padding: 12px 20px;
+            font-size: 18px;
+            background-color: #ffcc00;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover {
+            background-color: #ff9900;
+        }
+        .suggestions {
+            margin-top: 10px;
+            text-align: left;
+            background: white;
+            color: black;
+            border-radius: 5px;
+            display: none;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        .suggestions div {
+            padding: 10px;
+            cursor: pointer;
+        }
+        .suggestions div:hover {
+            background: #ddd;
+        }
+        .loader {
+            display: none;
+            margin-top: 20px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #ffcc00;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .floating-bubbles {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .bubble {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: float 8s infinite ease-in-out;
+        }
+        @keyframes float {
+            0% { transform: translateY(0) scale(1); opacity: 0.6; }
+            50% { transform: translateY(-100vh) scale(1.2); opacity: 0.3; }
+            100% { transform: translateY(-200vh) scale(0.8); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-bubbles">
+        <script>
+            for (let i = 0; i < 20; i++) {
+                let bubble = document.createElement('div');
+                bubble.classList.add('bubble');
+                let size = Math.random() * 60 + 20;
+                bubble.style.width = `${size}px`;
+                bubble.style.height = `${size}px`;
+                bubble.style.left = `${Math.random() * 100}vw`;
+                bubble.style.animationDuration = `${Math.random() * 5 + 3}s`;
+                document.querySelector('.floating-bubbles').appendChild(bubble);
+            }
+        </script>
+    </div>
+    <div class="container">
+        <h1>Open Learning Resource Aggregator</h1>
+        <p>Find the best educational resources in one place!</p>
+        
+        <form id="searchForm">
+            <input type="text" id="queryInput" name="query" placeholder="Enter a topic..." required>
+            <div class="suggestions" id="suggestions"></div>
+            <br>
+            <button type="submit">Search</button>
+            <div class="loader" id="loader"></div>
+        </form>
+    </div>
+    <script>
+        const queryInput = document.getElementById('queryInput');
+        const suggestionsBox = document.getElementById('suggestions');
+        const searchForm = document.getElementById('searchForm');
+        const loader = document.getElementById('loader');
+        
+        queryInput.addEventListener('input', function() {
+            let query = queryInput.value.trim();
+            if (query.length > 2) {
+                fetch(`/suggest?q=${query}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        suggestionsBox.innerHTML = '';
+                        if (data.length) {
+                            suggestionsBox.style.display = 'block';
+                            data.forEach(item => {
+                                let div = document.createElement('div');
+                                div.textContent = item;
+                                div.addEventListener('click', function() {
+                                    queryInput.value = item;
+                                    suggestionsBox.style.display = 'none';
+                                });
+                                suggestionsBox.appendChild(div);
+                            });
+                        } else {
+                            suggestionsBox.style.display = 'none';
+                        }
+                    });
+            } else {
+                suggestionsBox.style.display = 'none';
+            }
+        });
+
+        searchForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+            loader.style.display = 'block';
+            setTimeout(() => {
+                loader.style.display = 'none';
+                window.location.href = `/results?query=${encodeURIComponent(queryInput.value)}`;
+            }, 2000);
+        });
+    </script>
+</body>
+</html>
